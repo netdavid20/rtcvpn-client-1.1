@@ -1,4 +1,4 @@
-package main
+package rtcpvpn
 
 import (
     "encoding/base64"
@@ -31,42 +31,29 @@ func (w *WebRTCClient) CreateOffer() (string, error) {
     pc, err := webrtc.NewPeerConnection(config)
     if err != nil { return "", err }
     w.pc = pc
-
-    // DataChannel por donde va a pasar el internet
     dc, err := pc.CreateDataChannel("tunnel", nil)
     if err != nil { return "", err }
     w.dc = dc
-
     dc.OnOpen(func() {
-        log.Println("WebRTC DataChannel ABIERTO - Internet listo")
+        log.Println("DataChannel ABIERTO")
         if w.onConnected != nil { w.onConnected() }
     })
-
     dc.OnMessage(func(msg webrtc.DataChannelMessage) {
-        if w.onPacket != nil {
-            w.onPacket(msg.Data)
-        }
+        if w.onPacket != nil { w.onPacket(msg.Data) }
     })
-
     pc.OnICECandidate(func(c *webrtc.ICECandidate) {
         if c == nil { return }
         b, _ := json.Marshal(c.ToJSON())
-        if w.onCandidate != nil {
-            w.onCandidate(string(b))
-        }
+        if w.onCandidate != nil { w.onCandidate(string(b)) }
     })
-
     offer, err := pc.CreateOffer(nil)
     if err != nil { return "", err }
     err = pc.SetLocalDescription(offer)
     if err != nil { return "", err }
-
-    // Esperar a que junte los candidatos
     time.Sleep(2 * time.Second)
     local := pc.LocalDescription()
     b, _ := json.Marshal(local)
     encoded := base64.StdEncoding.EncodeToString(b)
-    log.Println("WebRTC Offer creado")
     if w.onOffer != nil { w.onOffer(encoded) }
     return encoded, nil
 }
@@ -89,9 +76,7 @@ func (w *WebRTCClient) HandleCandidate(candJSON string) error {
 
 func (w *WebRTCClient) SendPacket(data []byte) error {
     if w.dc == nil { return nil }
-    if w.dc.ReadyState() != webrtc.DataChannelStateOpen {
-        return nil
-    }
+    if w.dc.ReadyState() != webrtc.DataChannelStateOpen { return nil }
     return w.dc.Send(data)
 }
 
