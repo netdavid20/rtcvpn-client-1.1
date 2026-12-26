@@ -34,11 +34,10 @@ jobs:
 
       - name: Build Go library
         run: |
-          cd go
           go get -tool golang.org/x/mobile/cmd/gobind
           go mod tidy
-          mkdir -p ../android/app/libs
-          gomobile bind -target=android -o ../android/app/libs/rtcvpn.aar .
+          mkdir -p android/app/libs
+          gomobile bind -target=android -o android/app/libs/rtcvpn.aar .
 
       - name: Build APK
         run: |
