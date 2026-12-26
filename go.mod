@@ -4,6 +4,7 @@ go 1.21
 
 require (
     github.com/pion/webrtc/v3 v3.2.42
+    golang.org/x/mobile v0.0.0-20240501144526-1a7f2c4b9f26
     mellium.im/xmpp v0.21.0
 )
 
@@ -23,6 +24,8 @@ require (
     github.com/pion/transport/v2 v2.2.10 // indirect
     github.com/pion/turn/v2 v2.1.6 // indirect
     golang.org/x/crypto v0.17.0 // indirect
+    golang.org/x/exp v0.0.0-20230817173708-149d2e3370f1 // indirect
+    golang.org/x/image v0.14.0 // indirect
     golang.org/x/net v0.19.0 // indirect
     golang.org/x/sys v0.4.0 // indirect
     golang.org/x/text v0.16.0 // indirect
