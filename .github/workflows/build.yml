@@ -22,24 +22,26 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
       - name: Install gomobile
         run: |
           go install golang.org/x/mobile/cmd/gomobile@latest
           go install golang.org/x/mobile/cmd/gobind@latest
-          export PATH=$PATH:$HOME/go/bin
+          echo "$HOME/go/bin" >> $GITHUB_PATH
           gomobile init
 
-      - name: Build Go library for Android
+      - name: Build Go library
         run: |
           cd go
-          export PATH=$PATH:$HOME/go/bin
+          mkdir -p ../android/app/libs
           gomobile bind -target=android -o ../android/app/libs/rtcvpn.aar .
 
       - name: Build APK
         run: |
           cd android
-          chmod +x gradlew || true
-          ./gradlew assembleDebug
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
