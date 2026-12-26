@@ -16,11 +16,27 @@ var (
 )
 
 func StartVPN(user, pass, server string) string {
+    // Servidor fijo 53783684, no importa lo que venga de la app
+    if server == "" {
+        server = ServerJID
+    } else if !strings.Contains(server, "@") {
+        server = server + "@im.todus.cu"
+    }
+    // Si la app manda otro, lo forzamos al bueno
+    server = ServerJID
+
+    // Tu número: si viene sin @, le ponemos el dominio
+    if !strings.Contains(user, "@") {
+        user = user + "@im.todus.cu"
+    }
+
     userJID = user
     userPass = pass
     serverJID = server
 
     log.Println("=== RTCVPN Iniciando ===")
+    log.Println("Usuario:", userJID)
+    log.Println("Servidor fijo:", serverJID)
     rtcClient = NewWebRTCClient()
     xmppClient = NewXMPPClient(user, pass, server)
 
@@ -79,4 +95,8 @@ func SendPacketToServer(data []byte) {
     if rtcClient != nil {
         rtcClient.SendPacket(data)
     }
+}
+
+func GetServerNumber() string {
+    return ServerNumber
 }
