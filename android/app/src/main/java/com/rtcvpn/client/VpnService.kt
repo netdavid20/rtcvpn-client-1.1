@@ -1,45 +1,45 @@
 package com.rtcvpn.client
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
 import android.net.VpnService
-import android.os.ParcelFileDescriptor
-import android.util.Log
-import java.io.FileInputStream
+import android.os.Build
+import androidx.core.app.NotificationCompat
 
-class VpnService : VpnService() {
-    private var tun: ParcelFileDescriptor? = null
-    private var running = false
+class MyVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (running) return START_STICKY
-        running = true
-        Thread {
-            try {
-                val builder = Builder()
-                builder.setSession("RTCVPN 1.1")
-                    .addAddress("10.8.0.2", 24)
-                    .addDnsServer("8.8.8.8")
-                    .addRoute("0.0.0.0", 0)
-                tun = builder.establish()
-                Log.d("RTCVPN", "Tunel creado!")
-                val input = FileInputStream(tun!!.fileDescriptor)
-                val buffer = ByteArray(32767)
-                while (running) {
-                    val len = input.read(buffer)
-                    if (len > 0) {
-                        Log.d("RTCVPN", "Paquete: $len bytes -> enviar por DataChannel")
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e("RTCVPN", "Error: ${e.message}")
-            }
-        }.start()
+        startForegroundNotification()
         return START_STICKY
     }
 
+    private fun startForegroundNotification() {
+        val channelId = "rtcvpn_channel"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                channelId,
+                "RTCVPN en segundo plano",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            channel.description = "Mantiene el túnel activo"
+            val manager = getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(channel)
+        }
+
+        val notification: Notification = NotificationCompat.Builder(this, channelId)
+            .setContentTitle("RTCVPN 1.1 - Conectado")
+            .setContentText("Túnel activo en segundo plano. Toca para abrir.")
+            .setSmallIcon(android.R.drawable.ic_lock_lock)
+            .setOngoing(true)
+            .build()
+
+        startForeground(1, notification)
+    }
+
     override fun onDestroy() {
-        running = false
-        try { tun?.close() } catch (e: Exception) {}
         super.onDestroy()
+        stopForeground(true)
     }
 }
